@@ -6,6 +6,9 @@ import { Stack } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
 import { Tabs } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet} from 'react-native';
+
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -209,135 +212,153 @@ export default function Screen() {
   };
 
   return (
-    <>
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
-        className="flex-1"
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0} 
-      >
-        <View className="flex-1 bg-background p-4 gap-6">
+  <View style={{ flex: 1 }}>
+    {/* Smoother, more professional gradient colors */}
+    <LinearGradient
+      colors={['#1e293b', '#312e81', '#000000']}
+      style={StyleSheet.absoluteFillObject}
+    />
+
+    <KeyboardAvoidingView 
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
+      className="flex-1"
+    >
+      <SafeAreaView className="flex-1 px-4">
+        {/* Header Section */}
+        <View className="py-6">
+          <Text className="text-3xl font-bold text-white tracking-tight">Rephrase</Text>
+          <Text className="text-indigo-200 opacity-80">Transform your messages instantly</Text>
+        </View>
+
+        <View className="flex-1 gap-6">
+          {/* Input Section - Frosted Glass Look */}
           <View className="gap-2">
-            <Text variant="h3" className="font-semibold">Original Message</Text>
-            <Textarea 
-              placeholder="Type your draft..."
-              value={message}
-              onChangeText={setMessage}
-              className="min-h-[100px]"
-            />
+            <Text className="text-xs font-bold text-indigo-300 uppercase tracking-widest ml-1">
+              Original Message
+            </Text>
+            <View className="bg-white/10 rounded-2xl border border-white/20 overflow-hidden">
+              <Textarea 
+                placeholder="Type your draft here..."
+                placeholderTextColor="#94a3b8"
+                value={message}
+                onChangeText={setMessage}
+                className="min-h-[120px] text-white p-4 bg-transparent"
+              />
+            </View>
           </View>
 
+          {/* Contacts Section */}
           <View className="flex-1 gap-3">
-            <View className="flex-row justify-between items-end">
-              <Text variant="h3" className="font-semibold">Select Recipients</Text>
-              {permissionStatus === 'granted' && (
-                <Text className="text-muted-foreground text-xs">
-                    {selectedContactIds.size} selected
-                </Text>
-              )}
+            <View className="flex-row justify-between items-center px-1">
+              <Text className="text-xs font-bold text-indigo-300 uppercase tracking-widest">
+                Recipients
+              </Text>
+              <Text className="text-indigo-200 text-xs">
+                {selectedContactIds.size} selected
+              </Text>
             </View>
 
-            {permissionStatus !== 'granted' ? (
-                <View className="flex-1 items-center justify-center p-6 bg-secondary/10 rounded-xl border-2 border-dashed border-muted-foreground/20">
-                    <Text className="mb-4 text-center text-muted-foreground">Please allow contact access.</Text>
-                    <Button onPress={requestPermission} variant="secondary"><Text>Allow Access</Text></Button>
-                </View>
+            <Input 
+              placeholder="Search contacts..." 
+              placeholderTextColor="#94a3b8"
+              value={search}
+              onChangeText={setSearch}
+              className="bg-white/10 border-white/20 text-white rounded-xl h-12 px-4"
+            />
+
+            {isLoading ? (
+              <ActivityIndicator size="large" color="#6366f1" className="mt-10" />
             ) : (
-                <>
-                    <Input 
-                        placeholder="Search contacts..." 
-                        value={search}
-                        onChangeText={setSearch}
-                    />
-                    {isLoading ? (
-                        <ActivityIndicator size="large" className="mt-10" />
-                    ) : (
-                        <FlatList
-                        data={filteredContacts}
-                        keyExtractor={(item) => item.id}
-                        showsVerticalScrollIndicator={false}
-                        contentContainerStyle={{ gap: 8, paddingBottom: 20 }}
-                        renderItem={({ item }) => {
-                            const isSelected = selectedContactIds.has(item.id);
-                            return (
-                            <View className={`flex-row items-center p-2 rounded-lg border ${isSelected ? 'border-primary bg-primary/5' : 'border-border bg-card'}`}>
-                                <Pressable onPress={() => toggleSelection(item.id)} className="flex-1 flex-row items-center">
-                                    <View className={`w-5 h-5 rounded-full border mr-3 items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-muted-foreground'}`}>
-                                    {isSelected && <View className="w-2 h-2 bg-white rounded-full" />}
-                                    </View>
-                                    {item.avatar ? (
-                                        <Image source={{ uri: item.avatar }} className="w-10 h-10 rounded-full mr-3 bg-gray-200" />
-                                    ) : (
-                                        <View className="w-10 h-10 rounded-full mr-3 bg-gray-200 items-center justify-center">
-                                            <Text className="text-gray-500 font-bold">{item.name.charAt(0)}</Text>
-                                        </View>
-                                    )}
-                                    <View className="flex-1">
-                                        <Text className="font-medium text-base" numberOfLines={1}>{item.name}</Text>
-                                        <View className="flex-row mt-1">
-                                            <DemographicBadge type={item.demographic} />
-                                        </View>
-                                    </View>
-                                </Pressable>
-                                <TouchableOpacity onPress={() => setEditingContactId(item.id)} className="p-2 ml-2 bg-secondary/20 rounded-full">
-                                    <Settings size={20} className="text-muted-foreground" color="gray" />
-                                </TouchableOpacity>
-                            </View>
-                            );
-                        }}
-                        />
-                    )}
-                </>
+              <FlatList
+                data={filteredContacts}
+                keyExtractor={(item) => item.id}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ gap: 10, paddingBottom: 20 }}
+                renderItem={({ item }) => {
+                  const isSelected = selectedContactIds.has(item.id);
+                  return (
+                    <Pressable 
+                      onPress={() => toggleSelection(item.id)}
+                      // Glass effect for cards
+                      className={`flex-row items-center p-3 rounded-2xl border ${
+                        isSelected 
+                          ? 'border-indigo-400 bg-indigo-500/20' 
+                          : 'border-white/10 bg-white/5'
+                      }`}
+                    >
+                      {item.avatar ? (
+                        <Image source={{ uri: item.avatar }} className="w-12 h-12 rounded-full mr-4 border-2 border-white/20" />
+                      ) : (
+                        <View className="w-12 h-12 rounded-full mr-4 bg-indigo-900/50 items-center justify-center border-2 border-white/10">
+                          <Text className="text-indigo-200 font-bold">{item.name.charAt(0)}</Text>
+                        </View>
+                      )}
+                      
+                      <View className="flex-1">
+                        <Text className="font-semibold text-white text-base" numberOfLines={1}>{item.name}</Text>
+                        <View className="flex-row mt-1">
+                           <DemographicBadge type={item.demographic} />
+                        </View>
+                      </View>
+
+                      <TouchableOpacity 
+                        onPress={() => setEditingContactId(item.id)}
+                        className="p-2 bg-white/10 rounded-full"
+                      >
+                        <Settings size={18} color="#cbd5e1" />
+                      </TouchableOpacity>
+                    </Pressable>
+                  );
+                }}
+              />
             )}
           </View>
 
-          <View className="pt-2">
-             <Button 
-                size="lg" 
-                onPress={handleSend} 
-                disabled={selectedContactIds.size === 0 || message.trim().length === 0 || isGenerating}
-             >
-                {isGenerating ? (
-                   <View className="flex-row items-center justify-center gap-2">
-                      <ActivityIndicator color="white" />
-                      <Text className="text-white">Rephrasing...</Text>
-                   </View>
-                ) : (
-                   <Text>
-                     {selectedContactIds.size > 0 ? `Generate & Send (${selectedContactIds.size})` : 'Select a Contact'}
-                   </Text>
-                )}
-             </Button>
+          {/* Action Button */}
+          <View className="pb-8">
+            <TouchableOpacity 
+              disabled={selectedContactIds.size === 0 || message.trim().length === 0 || isGenerating}
+              onPress={handleSend}
+              activeOpacity={0.8}
+              className={`h-16 rounded-2xl items-center justify-center shadow-lg ${
+                selectedContactIds.size > 0 ? 'bg-indigo-600' : 'bg-white/5'
+              }`}
+            >
+              {isGenerating ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text className={`font-bold text-lg ${selectedContactIds.size > 0 ? 'text-white' : 'text-white/20'}`}>
+                  {selectedContactIds.size > 0 ? `Send to ${selectedContactIds.size} Contacts` : 'Select Recipients'}
+                </Text>
+              )}
+            </TouchableOpacity>
           </View>
-
-          <Modal animationType="fade" transparent={true} visible={!!editingContactId} onRequestClose={() => setEditingContactId(null)}>
-            <View className="flex-1 justify-center items-center bg-black/50 p-4">
-                <View className="bg-background w-full max-w-sm rounded-2xl p-6 shadow-xl border border-border">
-                    <View className="flex-row justify-between items-center mb-4">
-                        <Text variant="h3">Assign Demographic</Text>
-                        <Pressable onPress={() => setEditingContactId(null)}>
-                            <X size={24} className="text-foreground" color="gray" />
-                        </Pressable>
-                    </View>
-                    <Text className="text-muted-foreground mb-4">How should the message sound for this contact?</Text>
-                    <View className="flex-row flex-wrap gap-2">
-                        {DEMOGRAPHIC_OPTIONS.map((option) => (
-                            <Pressable
-                                key={option.label}
-                                onPress={() => updateDemographic(option.label)}
-                                className={`px-4 py-3 rounded-xl border border-border bg-card flex-grow items-center ${
-                                    contacts.find(c => c.id === editingContactId)?.demographic === option.label ? 'border-primary bg-primary/10' : ''
-                                }`}
-                            >
-                                <Text className="font-medium">{option.label}</Text>
-                            </Pressable>
-                        ))}
-                    </View>
-                </View>
-            </View>
-          </Modal>
-
         </View>
-      </KeyboardAvoidingView>
-    </>
-  );
+      </SafeAreaView>
+    </KeyboardAvoidingView>
+  </View>
+);
 }
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  background: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      top: 0,
+      height: '100%',
+    },
+
+  text: {
+    color: 'black',
+    fontSize: 24,
+    fontWeight: 'bold',
+    backgroundColor: 'transparent',
+  },
+
+});
